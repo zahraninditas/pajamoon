@@ -1,48 +1,89 @@
-const menuButton = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
 
-menuButton.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", isOpen);
-});
+document.addEventListener("DOMContentLoaded", function () {
 
-navLinks.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuButton.setAttribute("aria-expanded", "false");
+  /* =================================
+     MOBILE NAVBAR
+  ================================= */
+
+  const menuButton = document.querySelector(".menu-toggle");
+  const navLinks = document.querySelector(".nav-links");
+
+  if (menuButton && navLinks) {
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", isOpen);
+    });
+
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+
+  /* =================================
+   SHOP BY STYLE CAROUSEL
+================================= */
+
+const catalogueTrack = document.querySelector(".catalogue-track");
+const nextCatalogue = document.querySelector(".arrow-right");
+const prevCatalogue = document.querySelector(".arrow-left");
+
+if (catalogueTrack && nextCatalogue && prevCatalogue) {
+
+    function getScrollAmount() {
+    const items = catalogueTrack.querySelectorAll(".catalogue-item");
+
+    if (items.length < 2) return catalogueTrack.clientWidth;
+
+    const firstItem = items[0];
+    const secondItem = items[1];
+
+    const itemWidth = firstItem.getBoundingClientRect().width;
+    const gap = secondItem.offsetLeft - firstItem.offsetLeft - itemWidth;
+
+    // Geser sebanyak 3 produk
+    return (itemWidth + gap) * 3;
+  }
+
+  // NEXT / RIGHT
+  nextCatalogue.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    catalogueTrack.scrollBy({
+      left: getScrollAmount(),
+      behavior: "smooth"
+    });
   });
-});
 
-// SIZE CHART MODAL
+  // PREVIOUS / LEFT
+  prevCatalogue.addEventListener("click", function (event) {
+    event.preventDefault();
 
-const sizeButton = document.querySelector('[data-modal="size-modal"]');
-const sizeModal = document.getElementById("size-modal");
-const closeButton = sizeModal.querySelector(".modal-close");
+    catalogueTrack.scrollBy({
+      left: -getScrollAmount(),
+      behavior: "smooth"
+    });
+  });
 
-// Open modal
-sizeButton.addEventListener("click", () => {
-  sizeModal.classList.add("active");
-  document.body.style.overflow = "hidden";
-});
+}
 
-// Close modal
-closeButton.addEventListener("click", () => {
-  sizeModal.classList.remove("active");
-  document.body.style.overflow = "";
-});
+/* =================================
+   HERO AUTO SLIDER
+================================= */
 
-// Close when clicking outside
-sizeModal.addEventListener("click", (event) => {
-  if (event.target === sizeModal) {
-    sizeModal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
-});
+const heroSlides = document.querySelectorAll(".hero-slide");
+if (heroSlides.length > 1) {
+  let currentSlide = 0;
+  setInterval(function () {
+    heroSlides[currentSlide].classList.remove("active");
+    currentSlide = (currentSlide + 1) % heroSlides.length;
+    heroSlides[currentSlide].classList.add("active");
+  }, 3000);
 
-// Close with ESC
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    sizeModal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
+}
+
+
 });
